@@ -2,10 +2,12 @@ import subprocess
 import json
 import time
 import shutil
+from datetime import datetime
 from pathlib import Path
 from benchmark.metrics import parse_events, calc_metrics
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
 
 def run_task(task, model, workspace, timeout):
     opencode_path = shutil.which("opencode")
@@ -40,12 +42,11 @@ def run_task(task, model, workspace, timeout):
     } 
 
 def run_benchmark(model, workspace, timeout):
-    
+    run_id = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     tasks = json.loads(Path(BASE_DIR / "tasks.json").read_text(encoding="utf-8"))
 
-    results_dir = BASE_DIR / "results"
-    results_dir.mkdir(exist_ok=True)
-
+    results_dir = BASE_DIR / "results" / run_id
+    results_dir.mkdir(parents=True, exist_ok=True)
     for task in tasks:
         print(f"Running task {task['id']}...")
         result = run_task(task, model, workspace, timeout)
