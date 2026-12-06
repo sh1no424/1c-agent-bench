@@ -3,6 +3,7 @@ import json
 import time
 import shutil
 from pathlib import Path
+from benchmark.metrics import parse_events, calc_metrics
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -27,14 +28,15 @@ def run_task(task, model, workspace, timeout):
         timeout=timeout
     )
     duration = time.perf_counter() - start_time
-
+    metrics = calc_metrics(parse_events(result.stdout))
     return {
         "task_id": task["id"],
         "model": model,
         "duration": round(duration, 2),
         "exit_code": result.returncode,
         "output": result.stdout,
-        "errors": result.stderr
+        "errors": result.stderr,
+        "metrics": metrics
     } 
 
 def run_benchmark(model, workspace, timeout):
@@ -48,5 +50,5 @@ def run_benchmark(model, workspace, timeout):
         print(f"Running task {task['id']}...")
         result = run_task(task, model, workspace, timeout)
         path = results_dir / f"{task['id']}.json"
-        path.write_text(json.dumps(result, indent=4))
+        path.write_text(json.dumps(result['metrics'], indent=4))
         print(f"finished in {result['duration']} seconds, exit code: {result['exit_code']}, output length: {len(result['output'])}, errors length: {len(result['errors'])}")
