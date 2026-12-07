@@ -2,6 +2,7 @@ import argparse
 from pathlib import Path
 from benchmark.runner import run_benchmark
 from benchmark.storage import load_runs
+from benchmark.reporter import show_results
 
 def main():
     parser = argparse.ArgumentParser(description='1c agent benchmark')
@@ -18,7 +19,7 @@ def main():
     if args.command == "run":
         run_benchmark(args.model, args.workspace, args.timeout)
     elif args.command == "results":
-        print(load_runs())
+        show_results(load_runs())
 
 if __name__ == "__main__":
     main()
