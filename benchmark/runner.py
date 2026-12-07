@@ -51,5 +51,5 @@ def run_benchmark(model, workspace, timeout):
         print(f"Running task {task['id']}...")
         result = run_task(task, model, workspace, timeout)
         path = results_dir / f"{task['id']}.json"
-        path.write_text(json.dumps(result['metrics'], indent=4))
+        path.write_text(json.dumps(result, indent=4, ensure_ascii=False, encoding="utf-8"))
         print(f"finished in {result['duration']} seconds, exit code: {result['exit_code']}, output length: {len(result['output'])}, errors length: {len(result['errors'])}")
