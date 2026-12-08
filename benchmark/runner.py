@@ -5,6 +5,7 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 from benchmark.metrics import parse_events, calc_metrics
+from benchmark.evaluator import parse_answer, evaluate_answer
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -48,11 +49,17 @@ def run_task(task, model, workspace, timeout):
             "exit_code": None,
             "output": output,
             "errors": errors or f"Task timed out after {timeout} seconds",
-            "metrics": calc_metrics(parse_events(output))
+            "metrics": calc_metrics(parse_events(output)),
+            "evaluation": None
         }
     output = result.stdout
     errors = result.stderr
     duration = time.perf_counter() - start_time
+    events = parse_events(output)
+    answer = parse_answer(events)
+    evaluation_result = None
+    if answer is not None and "expected" in task:
+        evaluation_result = evaluate_answer(answer, task["expected"])
     metrics = calc_metrics(parse_events(output))
     return {
         "status": "success" if result.returncode == 0 else "failure",
@@ -62,7 +69,8 @@ def run_task(task, model, workspace, timeout):
         "exit_code": result.returncode,
         "output": output,
         "errors": errors,
-        "metrics": metrics
+        "metrics": metrics,
+        "evaluation": evaluation_result
     } 
 
 def run_benchmark(model, workspace, timeout):

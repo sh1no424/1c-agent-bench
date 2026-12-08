@@ -19,9 +19,7 @@ def show_results(runs: list) -> TaskResult:
     table.add_column("model", justify="right")
     table.add_column("duration", justify="right")
     table.add_column("status", justify="right")
+    table.add_column("score", justify="right")
     for run in runs:
         table.add_row(run["task_id"], run['model'], str(run["duration"]), str(run["status"]))
     console.print(table)
-if __name__ == "__main__":
-    show_banner()
-

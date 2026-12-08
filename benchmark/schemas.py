@@ -1,5 +1,10 @@
 from typing import TypedDict
 
+class EvaluationResult(TypedDict):
+    total: int
+    correct: int
+    score: float
+
 class TaskResult(TypedDict):
     status: str
     task_id: str
@@ -9,3 +14,5 @@ class TaskResult(TypedDict):
     output: str
     errors: str
     metrics: dict 
+    evaluation: EvaluationResult | None
+
