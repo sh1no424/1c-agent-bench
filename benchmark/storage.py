@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
-from benchmark.shemas import TaskResult 
-def load_runs() -> list[TaskResult ]:
+from benchmark.schemas import TaskResult 
+def load_runs() -> TaskResult:
     directory = Path("results")
     runs = []
     for item in directory.iterdir():

@@ -1,5 +1,5 @@
 import json
-from benchmark.shemas import TaskResult
+from benchmark.schemas import TaskResult
 
 def parse_events(output: str) -> list:
     events = []
@@ -12,7 +12,7 @@ def parse_events(output: str) -> list:
             continue
     return events 
 
-def calc_metrics(events: list) -> dict[TaskResult]:
+def calc_metrics(events: list):
     metrics = {
         "input_tokens": 0,
         "output_tokens": 0,
