@@ -4,6 +4,8 @@ class EvaluationResult(TypedDict):
     total: int
     correct: int
     score: float
+    passed: bool
+    failed_fields: list
 
 class TaskResult(TypedDict):
     status: str
