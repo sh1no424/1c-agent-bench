@@ -19,6 +19,7 @@ def parse_answer(events: list[dict]) -> dict | None:
 
 def evaluate_answer(parsed: dict | None, expected: dict) -> EvaluationResult:
     total = 0
+    invalid_format = parsed is None
     if parsed == None: 
         parsed = {}
     correct = 0
@@ -33,28 +34,22 @@ def evaluate_answer(parsed: dict | None, expected: dict) -> EvaluationResult:
             failed_fields.append(item[0])
 
     passed = correct == total and total > 0
+    if not expected:
+        status = "not_evaluated"
+    elif invalid_format:
+        status = "invalid_format"
+    elif passed:
+        status = "passed"
+    else:
+        status = "incorrect_answer"
+
     score = correct / total if total > 0 else 0.0
     evaluation_result = {
         "total": total,
         "correct": correct,
         "score": score,
+        "status": status,
         "passed": passed,
         "failed_fields": failed_fields
     }
     return evaluation_result
-
-if __name__ == "__main__":
-    import json
-    from pathlib import Path
-    from benchmark.metrics import parse_events
-
-    data = json.loads(
-        Path(r"C:\Users\Ryzen5\Desktop\1c-agent-harness\results\2026-12-08_17-37-32_392045\002.json").read_text(
-            encoding="utf-8"
-        )
-    )
-
-    events = parse_events(data["output"])
-    answer = parse_answer(events)
-    print(answer)
-

@@ -1,9 +1,10 @@
-from typing import TypedDict
+from typing import TypedDict, Literal
 
 class EvaluationResult(TypedDict):
     total: int
     correct: int
     score: float
+    status: str
     passed: bool
     failed_fields: list
 
