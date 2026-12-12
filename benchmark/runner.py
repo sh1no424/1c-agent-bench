@@ -58,9 +58,9 @@ def run_task(task, model, workspace, timeout):
     events = parse_events(output)
     answer = parse_answer(events)
     evaluation_result = None
-    if answer is not None and "expected" in task:
+    if "expected" in task and result.returncode == 0:
         evaluation_result = evaluate_answer(answer, task["expected"])
-    metrics = calc_metrics(parse_events(output))
+    metrics = calc_metrics(events)
     return {
         "status": "success" if result.returncode == 0 else "failure",
         "task_id": task["id"],

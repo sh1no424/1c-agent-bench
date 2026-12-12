@@ -13,7 +13,7 @@ class TaskResult(TypedDict):
     task_id: str
     model: str
     duration: float
-    exit_code: int
+    exit_code: int | None
     output: str
     errors: str
     metrics: dict 
