@@ -1,67 +1,82 @@
 import pytest
 from benchmark.evaluator import evaluate_answer
-
-def test_evaluate_answer_correct():
-    expected = {"documents": 6}
-    actual = {"documents": 6}
+from benchmark.evaluator import evaluate_answer, parse_answer
+@pytest.mark.parametrize(
+    "actual, expected, expected_score, expected_passed, expected_failed_fields",
+    [
+        (
+            {"catalogs": 20, "documents": 6, "accumulation_registers": 3}, 
+            {"catalogs": 20, "documents": 6, "accumulation_registers": 3},
+            1.0,
+            True,
+            []
+        ),
+        (
+            {"catalogs": 20, "documents": 6, "accumulation_registers": 3}, 
+            {"catalogs": 19, "documents": 5, "accumulation_registers": 2},
+            0.0,
+            False,
+            ["catalogs", "documents", "accumulation_registers"],
+        ),
+                
+        (
+            None, 
+            {"catalogs": 20, "documents": 6, "accumulation_registers": 3},
+            0.0,
+            False,
+            ["catalogs", "documents", "accumulation_registers"],
+        ),
+        (
+            {"catalogs": 20, "documents": 6, "accumulation_registers": 3}, 
+            {"catalogs": 20, "documents": 5, "accumulation_registers": 3},
+            2/3,
+            False,
+            ["documents"]
+        ),
+        (
+            {}, 
+            {"catalogs": 20, "documents": 5, "accumulation_registers": 3},
+            0.0,
+            False,
+            ["catalogs", "documents", "accumulation_registers"]
+        ),
+        (
+            {"catalogs": 20, "documents": 6, "accumulation_registers": 3}, 
+            {},
+            0.0,
+            False,
+            []
+        ),
+    ]
+)
+def test_evaluator_answer(actual, expected, expected_score, expected_passed, expected_failed_fields):
     result = evaluate_answer(actual, expected)
 
-    assert result["score"] == 1.0
-    assert result["passed"] is True
-    assert result["failed_fields"] == []
+    assert result["score"] == pytest.approx(expected_score)
+    assert result["passed"] == expected_passed
+    assert result["failed_fields"] == expected_failed_fields
 
-def test_evaluate_answer_incorrect():
-    expected = {"documents": 6}
-    actual = {"documents": 5}
-    result = evaluate_answer(actual, expected)
-    assert result["score"] == 0.0
-    assert result["passed"] is False
-    assert result["failed_fields"] == ["documents"]
 
-def test_missing_field():
-    expected = {"documents": 6}
-    actual = {}
-    result = evaluate_answer(actual, expected)
-    assert result["score"] == 0.0
-    assert result["passed"] is False
-    assert result["failed_fields"] == ["documents"]
+@pytest.mark.parametrize(
+        "text, expected",
+        [
+            ('{"documents": 6}', {"documents": 6}),
+            ("Найдено 6 документов", None),
+            ("[1,2,3]", None),
+            ("", None),
+            ('{"documents": ', None),
+            ('```json {"documents": 6}```', {"documents": 6})
 
-def test_partial_match():
-    expected = {
-        "catalogs": 20,
-        "documents": 6,
-        "accumulation_registers": 3
-    }
-    actual = {
-        "catalogs": 20,
-        "documents": 5,
-        "accumulation_registers": 3
-    }
-    result = evaluate_answer(actual, expected)
-    assert result["score"] == pytest.approx(2/3)
-    assert result["passed"] is False
-    assert result["failed_fields"] == ["documents"]
-
-def test_empty_expected():
-    expected = {}
-    actual = {"documents": 6}
-    result = evaluate_answer(actual, expected)
-
-    assert result["score"] == 0.0
-    assert result["passed"] is False
-    assert result["failed_fields"] == []
-
-def test_invalid_answer():
-    expected = {
-        "catalogs": 20,
-        "documents": 5,
-        "accumulation_registers": 3
-    }
-    actual = None
-    result = evaluate_answer(actual, expected)
-
-    assert result["score"] == 0.0
-    assert result["passed"] is False
-    assert result["total"] == 3
-    assert result["correct"] == 0
-    assert result["failed_fields"] == ["catalogs", "documents", "accumulation_registers"]
+        ]
+)
+def test_parse_answer(text, expected):
+    events = [
+        {
+            "type": "text",
+            "part": {
+                "text": text
+            }
+        }
+    ]
+    result = parse_answer(events)
+    assert result == expected
