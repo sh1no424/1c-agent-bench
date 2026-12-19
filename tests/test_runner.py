@@ -16,10 +16,11 @@ import pytest
             "",
             {
                 "id": "test-001",
+                "evaluation_type": "json", 
                 "promt": "Определи колличество документов",
                 "expected": {"documents": 6}
             },
-            {'status': 'success', 'task_id': 'test-001', 'model': 'test_model', 'duration': 0.0, 'exit_code': 0, 'output': '{"type": "text", "part": {"text": "{\\"documents\\": 6}"}}', 'errors': '', 'metrics': {'input_tokens': 0, 'output_tokens': 0, 'reasoning_tokens': 0, 'cache_read_tokens': 0, 'cache_write_tokens': 0, 'cost': 0.0, 'steps': 0, 'tool_calls': 0}, 'evaluation': {'total': 1, 'correct': 1, 'score': 1.0, 'status': 'passed', 'passed': True, 'failed_fields': []}}
+            {'status': 'success', 'task_id': 'test-001',"evaluation_type": "json", 'model': 'test_model', 'duration': 0.0, 'exit_code': 0, 'output': '{"type": "text", "part": {"text": "{\\"documents\\": 6}"}}', 'errors': '', 'metrics': {'input_tokens': 0, 'output_tokens': 0, 'reasoning_tokens': 0, 'cache_read_tokens': 0, 'cache_write_tokens': 0, 'cost': 0.0, 'steps': 0, 'tool_calls': 0}, 'evaluation': {'total': 1, 'correct': 1, 'score': 1.0, 'status': 'passed', 'passed': True, 'failed_fields': []}}
         )
     ]
 )

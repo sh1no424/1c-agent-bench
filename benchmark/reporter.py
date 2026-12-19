@@ -21,5 +21,8 @@ def show_results(runs: list) -> TaskResult:
     table.add_column("status", justify="right")
     table.add_column("score", justify="right")
     for run in runs:
-        table.add_row(run["task_id"], run['model'], str(run["duration"]), str(run["status"]))
+        if run["evaluation"] == None:
+            table.add_row(run["task_id"], run['model'], str(run["duration"]), str(run["status"]), "---")
+        else:
+            table.add_row(run["task_id"], run['model'], str(run["duration"]), str(run["status"]), str(run["evaluation"]["score"]))
     console.print(table)

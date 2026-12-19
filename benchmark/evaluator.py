@@ -1,5 +1,6 @@
 import json
 from benchmark.schemas import EvaluationResult
+from pathlib import Path
 
 def extract_answer(events: list) -> str:
     for event in reversed(events):
@@ -17,7 +18,12 @@ def parse_answer(events: list[dict]) -> dict | None:
     except json.JSONDecodeError:
         return None
 
-def evaluate_answer(parsed: dict | None, expected: dict) -> EvaluationResult:
+def evaluate_answer(parsed: dict | None, expected: dict, eval_type: str) -> EvaluationResult:
+    
+    if eval_type == "json":
+       return evaluate_json(parsed, expected)
+
+def evaluate_json(parsed, expected):
     total = 0
     invalid_format = parsed is None
     if parsed == None: 
@@ -26,13 +32,12 @@ def evaluate_answer(parsed: dict | None, expected: dict) -> EvaluationResult:
     failed_fields = []
     for item in expected.items():
         total += 1 
-
         if item in parsed.items():
             correct += 1
-
+    
         else: 
             failed_fields.append(item[0])
-
+    
     passed = correct == total and total > 0
     if not expected:
         status = "not_evaluated"
@@ -42,7 +47,7 @@ def evaluate_answer(parsed: dict | None, expected: dict) -> EvaluationResult:
         status = "passed"
     else:
         status = "incorrect_answer"
-
+    
     score = correct / total if total > 0 else 0.0
     evaluation_result = {
         "total": total,
@@ -51,5 +56,5 @@ def evaluate_answer(parsed: dict | None, expected: dict) -> EvaluationResult:
         "status": status,
         "passed": passed,
         "failed_fields": failed_fields
-    }
+        }
     return evaluation_result

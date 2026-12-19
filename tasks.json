@@ -1,0 +1,17 @@
+[
+    {
+        "id": "001",
+        "evaluation_type": "json", 
+        "promt": "Изучи основную конфигурацию DemoConfDT. Определи количество справочников, документов и регистров накопления. Верни только JSON с ключами catalogs, documents, accumulation_registers.",
+        "expected": {
+            "catalogs": 20,
+            "documents": 6,
+            "accumulation_registers": 3
+        }   
+    },
+    {
+        "id": "002",
+        "evaluation_type": "",
+        "promt": "Найди механизм проведения одного из документов и объясни его бизнес-логику."
+    }
+]

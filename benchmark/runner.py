@@ -23,7 +23,7 @@ def run_task(task, model, workspace, timeout):
                 "--model", model,
                 "--agent", "plan",
                 "--format", "json",
-                task["prompt"]
+                task["promt"]
             ],
             cwd = workspace,
             capture_output=True,
@@ -44,6 +44,7 @@ def run_task(task, model, workspace, timeout):
         return {
             "status": "timeout",
             "task_id": task["id"],
+            "evaluation_type": task["evaluation_type"],
             "model": model,
             "duration": round(time.perf_counter() - start_time, 2),
             "exit_code": None,
@@ -59,11 +60,12 @@ def run_task(task, model, workspace, timeout):
     answer = parse_answer(events)
     evaluation_result = None
     if "expected" in task and result.returncode == 0:
-        evaluation_result = evaluate_answer(answer, task["expected"])
+        evaluation_result = evaluate_answer(answer, task["expected"],  task["evaluation_type"])
     metrics = calc_metrics(events)
     return {
         "status": "success" if result.returncode == 0 else "failure",
         "task_id": task["id"],
+        "evaluation_type": task["evaluation_type"],
         "model": model,
         "duration": round(duration, 2),
         "exit_code": result.returncode,

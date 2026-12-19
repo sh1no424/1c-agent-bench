@@ -11,6 +11,7 @@ class EvaluationResult(TypedDict):
 class TaskResult(TypedDict):
     status: str
     task_id: str
+    evaluation_type: str
     model: str
     duration: float
     exit_code: int | None

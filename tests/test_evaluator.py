@@ -55,7 +55,7 @@ from benchmark.evaluator import evaluate_answer, parse_answer
     ]
 )
 def test_evaluator_answer(actual, expected, expected_score, expected_passed, expected_failed_fields, expected_status):
-    result = evaluate_answer(actual, expected)
+    result = evaluate_answer(actual, expected, "json" )
 
     assert result["score"] == pytest.approx(expected_score)
     assert result["passed"] == expected_passed
