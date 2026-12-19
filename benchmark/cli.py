@@ -15,11 +15,18 @@ def main():
     run_parser.add_argument("--model", required=True, type=str, help="Model name")
     run_parser.add_argument("--workspace", required=True, type=Path, help="Workspace path")
     run_parser.add_argument("--timeout", type=int, default=300, help="Timeout in seconds")
+    result_parser.add_argument("--run-id", required=False, type=str, help = "run_id")
     args = parser.parse_args()
     if args.command == "run":
         run_benchmark(args.model, args.workspace, args.timeout)
     elif args.command == "results":
-        show_results(load_runs())
-
+        runs = load_runs()
+        if args.run_id is not None:
+            filter_run = []
+            for run in runs: 
+                if run["run_id"] == args.run_id:
+                    filter_run.append(run)
+            runs = filter_run
+        show_results(runs)
 if __name__ == "__main__":
     main()

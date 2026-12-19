@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 
+
 # Virtual environments
 .venv/
 venv/
@@ -35,3 +36,4 @@ dist/
 # Operating systems
 .DS_Store
 Thumbs.db
+/project.zip
